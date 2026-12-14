@@ -17,13 +17,13 @@ LIMIT 5;
 -- You cannot filter on a window function in WHERE, so the rank is computed in a CTE
 -- and filtered in the final SELECT.
 -- Only sellers with at least 30 delivered orders are ranked.
--- Result: 13 states appear. The worst seller per state ranges from 6.67% (ES) to 34.88% (SP).
+-- Result: 13 states appear. The worst seller per state ranges from 3.56% (PE) to 32.56% (SP).
 -- ============================================================
 WITH seller_orders AS (
     SELECT DISTINCT
            o.order_id,
            oi.seller_id,
-           CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+           CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
                 THEN 1 ELSE 0 END AS is_late
     FROM orders AS o
     INNER JOIN order_items AS oi

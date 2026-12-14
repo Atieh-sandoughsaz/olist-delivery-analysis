@@ -8,13 +8,13 @@
 -- Step 2: same late-rate formula as before, grouped by category.
 -- An order with items in two categories appears in both, so order counts
 -- add up to more than 96,470.
--- Worst: audio 12.93%, fashion_underwear_beach 12.82%, books_technical 10.94%
+-- Worst: audio 11.78%, home_confort 9.44%, fashion_underwear_beach 9.40%
 -- ============================================================
 WITH order_category AS (
     SELECT DISTINCT
            o.order_id,
            t.product_category_name_english AS category,
-           CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+           CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
                 THEN 1 ELSE 0 END AS is_late
     FROM orders AS o
     INNER JOIN order_items AS oi

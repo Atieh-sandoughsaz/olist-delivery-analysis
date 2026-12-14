@@ -6,15 +6,15 @@
 --   DISTINCT stops an order with several items from the same seller counting twice.
 -- Step 2: join sellers for the seller's state, group by seller, same late-rate formula.
 -- HAVING COUNT(*) >= 30 keeps tiny sellers from topping the list on a handful of orders.
--- Result: worst is 34.88% (15 of 43 orders), the 20th is 20.45%.
+-- Result: worst is 32.56% (14 of 43 orders), the 20th is 17.14%.
 -- Most of the worst 20 are in SP, but SP also has the most sellers.
--- One high-volume seller in MA: 389 orders, 23.14% late.
+-- One high-volume seller in MA: 389 orders, 19.02% late.
 -- ============================================================
 WITH seller_orders AS (
     SELECT DISTINCT
            o.order_id,
            oi.seller_id,
-           CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+           CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
                 THEN 1 ELSE 0 END AS is_late
     FROM orders AS o
     INNER JOIN order_items AS oi

@@ -7,14 +7,14 @@
 -- Final: LEFT JOIN from delivered orders, so orders with no review are not lost
 --
 -- Result:
---   late     7,826 orders, 7,661 with a review, avg 2.57
---   on time 88,644 orders, 88,163 with a review, avg 4.29
+--   late     6,534 orders, 6,381 with a review, avg 2.27
+--   on time 89,936 orders, 89,443 with a review, avg 4.29
 -- 646 delivered orders have no review.
 -- COUNT(s.score) skips NULLs, so it counts only orders that have a score.
 -- ============================================================
 WITH delivered AS (
     SELECT order_id,
-           CASE WHEN order_delivered_customer_date > order_estimated_delivery_date
+           CASE WHEN order_delivered_customer_date::date > order_estimated_delivery_date::date
                 THEN 'late' ELSE 'on time' END AS delivery_status
     FROM orders
     WHERE order_status = 'delivered'

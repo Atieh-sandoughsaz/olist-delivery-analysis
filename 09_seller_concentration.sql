@@ -6,20 +6,20 @@
 --   (seller_id breaks ties). SUM() OVER (ORDER BY ...) is a running total.
 -- Only a few ranks are shown to keep the table short.
 -- Result:
---   top 1   =  2.49% of late orders
---   top 5   =  9.03%
---   top 10  = 15.32%
---   top 20  = 23.97%
---   top 50  = 37.26%
---   top 100 = 49.67%  (about 3% of roughly 3,000 sellers)
+--   top 1   =  2.63% of late orders
+--   top 5   =  9.26%
+--   top 10  = 15.69%
+--   top 20  = 24.61%
+--   top 50  = 38.11%
+--   top 100 = 50.45%  (about 3% of roughly 3,000 sellers)
 -- An order with items from two sellers counts once per seller, so the total
--- across sellers is slightly above 7,826.
+-- across sellers is slightly above 6,534.
 -- ============================================================
 WITH seller_orders AS (
     SELECT DISTINCT
            o.order_id,
            oi.seller_id,
-           CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+           CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
                 THEN 1 ELSE 0 END AS is_late
     FROM orders AS o
     INNER JOIN order_items AS oi
@@ -53,7 +53,8 @@ WHERE seller_rank IN (1, 5, 10, 20, 50, 100)
 ORDER BY seller_rank;
 
 -- ============================================================
--- OPTIONAL follow-up (not run yet): do the top sellers also have a big share of ALL orders?
+-- Follow-up: do the top sellers also have a big share of ALL orders?
+-- Result: top 20 = 20.50% of all orders, top 100 = 41.96% (vs 50.45% of late orders).
 -- If the top 100's share of all orders is also near 50%, they are not worse than the rest,
 -- they are just big. Compare cumulative_order_share_pct with cumulative_share_pct above.
 -- ============================================================
@@ -61,7 +62,7 @@ WITH seller_orders AS (
     SELECT DISTINCT
            o.order_id,
            oi.seller_id,
-           CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+           CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
                 THEN 1 ELSE 0 END AS is_late
     FROM orders AS o
     INNER JOIN order_items AS oi

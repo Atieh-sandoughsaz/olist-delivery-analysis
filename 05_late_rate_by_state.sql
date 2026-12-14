@@ -4,15 +4,15 @@
 -- Late rate per customer state, worst first.
 -- Same late-rate logic as the overall query, grouped by state.
 -- INNER JOIN to customers is safe: every order has a customer.
--- Worst: AL 23.93%, MA 19.67%, PI 15.97%, CE 15.32%, SE 15.22%
--- Biggest state SP: 5.89% on 40,494 orders
+-- Worst: AL 21.41%, MA 17.43%, SE 15.22%, PI 13.87%, CE 13.76%
+-- Biggest state SP: 4.49% on 40,494 orders
 -- Small states (AP, AC, RR) have very few orders, so their rates are noisy.
 -- ============================================================
 SELECT c.customer_state,
        COUNT(*) AS delivered_orders,
-       SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+       SUM(CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
                 THEN 1 ELSE 0 END) AS late_orders,
-       ROUND(100.0 * SUM(CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+       ROUND(100.0 * SUM(CASE WHEN o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date
                               THEN 1 ELSE 0 END) / COUNT(*), 2) AS late_rate_pct
 FROM orders AS o
 INNER JOIN customers AS c
